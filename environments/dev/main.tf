@@ -17,6 +17,7 @@ module "s3" {
 
 
 module "iam" {
+
   source = "../../modules/iam"
 
   project_name = var.project_name
@@ -24,6 +25,10 @@ module "iam" {
 
   bucket_arn  = module.s3.bucket_arn
   kms_key_arn = module.kms.kms_key_arn
+
+  admin_users    = var.admin_users
+  readonly_users = var.readonly_users
+
 }
 
 
@@ -68,6 +73,21 @@ module "eventbridge" {
   environment  = var.environment
 
   workflow_name = module.glue_jobs.workflow_name
+
+  bucket_name = module.s3.bucket_name
+}
+
+module "glue_crawler" {
+
+  source = "../../modules/glue_crawler"
+
+  project_name = var.project_name
+  environment  = var.environment
+
+  bucket_name   = module.s3.bucket_name
+  database_name = module.glue.database_name
+  glue_role_arn = module.iam.glue_role_arn
+
 }
 
 
@@ -85,17 +105,9 @@ module "glue_triggers" {
   parquet_job_name = module.glue_jobs.parquet_job_name
 
   crawler_name = module.glue_crawler.crawler_name
+
+  depends_on = [
+    module.glue_jobs,
+    module.glue_crawler
+  ]
 }
-
-module "glue_crawler" {
-
-  source = "../../modules/glue_crawler"
-
-  project_name = var.project_name
-  environment  = var.environment
-
-  bucket_name   = module.s3.bucket_name
-  database_name = module.glue.database_name
-  glue_role_arn = module.iam.glue_role_arn
-}
-

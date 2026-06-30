@@ -48,3 +48,47 @@ resource "aws_s3_bucket_ownership_controls" "this" {
   }
 }
 
+#############################################################
+# Data Lake Folder Structure
+#############################################################
+
+resource "aws_s3_object" "folders" {
+
+  for_each = toset([
+    "raw/",
+    "processed/",
+    "curated/",
+    "curated/pii/",
+    "curated/parquet/",
+    "scripts/",
+    "athena-results/"
+  ])
+
+  bucket  = aws_s3_bucket.datalake.id
+  key     = each.value
+  content = ""
+
+}
+
+
+#############################################################
+# Upload Glue Scripts
+#############################################################
+
+resource "aws_s3_object" "glue_scripts" {
+
+  for_each = {
+    extract = "${path.root}/../../scripts/extract_standardize.py"
+    pii     = "${path.root}/../../scripts/pii_mask.py"
+    parquet = "${path.root}/../../scripts/parquet_partition.py"
+  }
+
+  bucket = aws_s3_bucket.datalake.id
+
+  key = "scripts/${basename(each.value)}"
+
+  source = each.value
+
+  etag = filemd5(each.value)
+
+}

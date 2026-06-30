@@ -9,3 +9,7 @@ variable "environment" {
 variable "workflow_name" {
   type = string
 }
+
+variable "bucket_name" {
+  type = string
+}

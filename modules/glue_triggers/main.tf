@@ -59,7 +59,7 @@ resource "aws_glue_trigger" "parquet_trigger" {
 
 resource "aws_glue_trigger" "crawler_trigger" {
 
-  name          = "${var.project_name}-${var.environment}-crawler"
+  name = "${var.project_name}-${var.environment}-crawler"
 
   workflow_name = var.workflow_name
 
@@ -82,3 +82,4 @@ resource "aws_glue_trigger" "crawler_trigger" {
 
   }
 }
+

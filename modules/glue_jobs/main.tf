@@ -88,3 +88,4 @@ resource "aws_glue_job" "parquet_partition" {
 resource "aws_glue_workflow" "this" {
   name = "${var.project_name}-${var.environment}-workflow"
 }
+

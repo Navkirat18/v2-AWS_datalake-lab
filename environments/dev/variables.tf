@@ -15,3 +15,15 @@ variable "account_id" {
   description = "AWS Account ID"
   type        = string
 }
+
+variable "admin_users" {
+  description = "Admin IAM Users"
+  type        = list(string)
+  default     = []
+}
+
+variable "readonly_users" {
+  description = "Curated ReadOnly IAM Users"
+  type        = list(string)
+  default     = []
+}

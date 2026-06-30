@@ -13,3 +13,15 @@ variable "bucket_arn" {
 variable "kms_key_arn" {
   type = string
 }
+
+variable "admin_users" {
+  description = "Admin Users"
+  type        = list(string)
+  default     = []
+}
+
+variable "readonly_users" {
+  description = "Curated ReadOnly Users"
+  type        = list(string)
+  default     = []
+}

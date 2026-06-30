@@ -2,7 +2,8 @@ resource "aws_cloudwatch_event_rule" "glue_schedule" {
 
   name = "${var.project_name}-${var.environment}-glue-schedule"
 
-  schedule_expression = "cron(30 0,6,12 * * ? *)"
+  # 6:00 AM, 1:00 PM, 6:00 PM UTC
+  schedule_expression = "cron(30 0,7,12 * * ? *)"
 }
 
 data "aws_caller_identity" "current" {}
@@ -18,9 +19,7 @@ resource "aws_iam_role" "eventbridge_role" {
     Version = "2012-10-17"
 
     Statement = [
-
       {
-
         Effect = "Allow"
 
         Principal = {
@@ -28,13 +27,9 @@ resource "aws_iam_role" "eventbridge_role" {
         }
 
         Action = "sts:AssumeRole"
-
       }
-
     ]
-
   })
-
 }
 
 resource "aws_iam_role_policy" "eventbridge_policy" {
@@ -48,9 +43,7 @@ resource "aws_iam_role_policy" "eventbridge_policy" {
     Version = "2012-10-17"
 
     Statement = [
-
       {
-
         Effect = "Allow"
 
         Action = [
@@ -58,13 +51,9 @@ resource "aws_iam_role_policy" "eventbridge_policy" {
         ]
 
         Resource = "*"
-
       }
-
     ]
-
   })
-
 }
 
 resource "aws_cloudwatch_event_target" "glue_workflow" {
@@ -74,6 +63,4 @@ resource "aws_cloudwatch_event_target" "glue_workflow" {
   arn = "arn:aws:glue:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:workflow/${var.workflow_name}"
 
   role_arn = aws_iam_role.eventbridge_role.arn
-
 }
-
